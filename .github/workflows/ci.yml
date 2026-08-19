@@ -10,6 +10,10 @@ permissions:
   contents: read
   packages: write
 
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: sathwikreddyb/task-management
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -28,15 +32,15 @@ jobs:
       - name: Build and test
         run: ./mvnw clean package
 
-      - name: Build Docker image
-        run: docker build -t ghcr.io/${{ github.repository_owner }}/task-management:latest .
-
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Build Docker image
+        run: docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest .
+
       - name: Push Docker image
-        run: docker push ghcr.io/${{ github.repository_owner }}/task-management:latest
+        run: docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
